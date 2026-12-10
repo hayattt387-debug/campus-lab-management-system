@@ -46,14 +46,30 @@ public class LaboratoryView extends BorderPane {
         );
 
         addButton.setOnAction(e -> showAddLaboratoryForm());
+
+        // Edit button
         Button editButton = new Button("Edit Selected");
-editButton.setOnAction(e -> editLaboratory());
+        editButton.setOnAction(e -> editLaboratory());
 
-        HBox buttons = new HBox(10, editButton, addButton);
+        // Delete button
+        Button deleteButton = new Button("Delete Selected");
+        deleteButton.setStyle(
+            "-fx-background-color: #DC2626;" +
+            "-fx-text-fill: white;" +
+            "-fx-padding: 10 18;" +
+            "-fx-background-radius: 6;"
+        );
 
-HBox topSection = new HBox(heading, buttons);
-topSection.setAlignment(Pos.CENTER_LEFT);
-HBox.setHgrow(heading, Priority.ALWAYS);
+        deleteButton.setOnAction(e -> deleteLaboratory());
+
+        // Top section
+        HBox buttons = new HBox(
+            10, editButton, deleteButton, addButton
+        );
+
+        HBox topSection = new HBox(heading, buttons);
+        topSection.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(heading, Priority.ALWAYS);
 
         // Search field
         TextField searchField = new TextField();
@@ -169,7 +185,6 @@ HBox.setHgrow(heading, Priority.ALWAYS);
             saveButton, ButtonType.CANCEL
         );
 
-        // Form fields
         TextField nameField = new TextField();
         nameField.setPromptText("Enter laboratory name");
 
@@ -183,7 +198,6 @@ HBox.setHgrow(heading, Priority.ALWAYS);
         statusBox.getItems().addAll("Available", "Maintenance");
         statusBox.setValue("Available");
 
-        // Form layout
         GridPane grid = new GridPane();
         grid.setHgap(15);
         grid.setVgap(15);
@@ -266,134 +280,169 @@ HBox.setHgrow(heading, Priority.ALWAYS);
                 Alert.AlertType.INFORMATION,
                 "Laboratory added successfully!"
             ).showAndWait();
-           
-    });}
-
-   private void editLaboratory() {
-
-    // Get selected laboratory
-    String[] selected = table.getSelectionModel().getSelectedItem();
-
-    if (selected == null) {
-        new Alert(
-            Alert.AlertType.WARNING,
-            "Please select a laboratory to edit!"
-        ).showAndWait();
-        return;
+        });
     }
 
-    // Create edit dialog
-    Dialog<String[]> dialog = new Dialog<>();
+    // Edit Laboratory
+    private void editLaboratory() {
 
-    dialog.setTitle("Edit Laboratory");
-    dialog.setHeaderText("Update Laboratory Information");
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
 
-    ButtonType updateButton = new ButtonType(
-        "Update", ButtonBar.ButtonData.OK_DONE
-    );
+        if (selected == null) {
+            new Alert(
+                Alert.AlertType.WARNING,
+                "Please select a laboratory to edit!"
+            ).showAndWait();
+            return;
+        }
 
-    dialog.getDialogPane().getButtonTypes().addAll(
-        updateButton, ButtonType.CANCEL
-    );
+        Dialog<String[]> dialog = new Dialog<>();
 
-    // Input fields with existing values
-    TextField nameField = new TextField(selected[1]);
-    TextField locationField = new TextField(selected[2]);
-    TextField capacityField = new TextField(selected[3]);
+        dialog.setTitle("Edit Laboratory");
+        dialog.setHeaderText("Update Laboratory Information");
 
-    ComboBox<String> statusBox = new ComboBox<>();
-    statusBox.getItems().addAll("Available", "Maintenance");
-    statusBox.setValue(selected[4]);
+        ButtonType updateButton = new ButtonType(
+            "Update", ButtonBar.ButtonData.OK_DONE
+        );
 
-    // Form layout
-    GridPane grid = new GridPane();
-    grid.setHgap(15);
-    grid.setVgap(15);
-    grid.setPadding(new Insets(20));
+        dialog.getDialogPane().getButtonTypes().addAll(
+            updateButton, ButtonType.CANCEL
+        );
 
-    grid.add(new Label("Laboratory Name:"), 0, 0);
-    grid.add(nameField, 1, 0);
+        TextField nameField = new TextField(selected[1]);
+        TextField locationField = new TextField(selected[2]);
+        TextField capacityField = new TextField(selected[3]);
 
-    grid.add(new Label("Location:"), 0, 1);
-    grid.add(locationField, 1, 1);
+        ComboBox<String> statusBox = new ComboBox<>();
+        statusBox.getItems().addAll("Available", "Maintenance");
+        statusBox.setValue(selected[4]);
 
-    grid.add(new Label("Capacity:"), 0, 2);
-    grid.add(capacityField, 1, 2);
+        GridPane grid = new GridPane();
+        grid.setHgap(15);
+        grid.setVgap(15);
+        grid.setPadding(new Insets(20));
 
-    grid.add(new Label("Status:"), 0, 3);
-    grid.add(statusBox, 1, 3);
+        grid.add(new Label("Laboratory Name:"), 0, 0);
+        grid.add(nameField, 1, 0);
 
-    dialog.getDialogPane().setContent(grid);
+        grid.add(new Label("Location:"), 0, 1);
+        grid.add(locationField, 1, 1);
 
-    // Validate inputs
-    dialog.getDialogPane().lookupButton(updateButton)
-        .addEventFilter(ActionEvent.ACTION, event -> {
+        grid.add(new Label("Capacity:"), 0, 2);
+        grid.add(capacityField, 1, 2);
 
-            if (nameField.getText().trim().isEmpty()
-                    || locationField.getText().trim().isEmpty()
-                    || capacityField.getText().trim().isEmpty()) {
+        grid.add(new Label("Status:"), 0, 3);
+        grid.add(statusBox, 1, 3);
 
-                new Alert(
-                    Alert.AlertType.WARNING,
-                    "Please fill in all fields!"
-                ).showAndWait();
+        dialog.getDialogPane().setContent(grid);
 
-                event.consume();
-                return;
-            }
+        // Validate inputs
+        dialog.getDialogPane().lookupButton(updateButton)
+            .addEventFilter(ActionEvent.ACTION, event -> {
 
-            try {
-                int capacity = Integer.parseInt(
-                    capacityField.getText().trim()
-                );
+                if (nameField.getText().trim().isEmpty()
+                        || locationField.getText().trim().isEmpty()
+                        || capacityField.getText().trim().isEmpty()) {
 
-                if (capacity <= 0) {
-                    throw new NumberFormatException();
+                    new Alert(
+                        Alert.AlertType.WARNING,
+                        "Please fill in all fields!"
+                    ).showAndWait();
+
+                    event.consume();
+                    return;
                 }
 
-            } catch (NumberFormatException ex) {
+                try {
+                    int capacity = Integer.parseInt(
+                        capacityField.getText().trim()
+                    );
 
-                new Alert(
-                    Alert.AlertType.ERROR,
-                    "Capacity must be a positive whole number!"
-                ).showAndWait();
+                    if (capacity <= 0) {
+                        throw new NumberFormatException();
+                    }
 
-                event.consume();
+                } catch (NumberFormatException ex) {
+
+                    new Alert(
+                        Alert.AlertType.ERROR,
+                        "Capacity must be a positive whole number!"
+                    ).showAndWait();
+
+                    event.consume();
+                }
+            });
+
+        dialog.setResultConverter(button -> {
+
+            if (button == updateButton) {
+
+                return new String[] {
+                    selected[0],
+                    nameField.getText().trim(),
+                    locationField.getText().trim(),
+                    capacityField.getText().trim(),
+                    statusBox.getValue()
+                };
             }
+
+            return null;
         });
 
-    // Collect updated information
-    dialog.setResultConverter(button -> {
+        dialog.showAndWait().ifPresent(updatedData -> {
 
-        if (button == updateButton) {
+            int index = laboratoryData.indexOf(selected);
 
-            return new String[] {
-                selected[0],
-                nameField.getText().trim(),
-                locationField.getText().trim(),
-                capacityField.getText().trim(),
-                statusBox.getValue()
-            };
+            if (index != -1) {
+                laboratoryData.set(index, updatedData);
+            }
+
+            new Alert(
+                Alert.AlertType.INFORMATION,
+                "Laboratory updated successfully!"
+            ).showAndWait();
+        });
+    }
+
+    // Delete Laboratory
+    private void deleteLaboratory() {
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            new Alert(
+                Alert.AlertType.WARNING,
+                "Please select a laboratory to delete!"
+            ).showAndWait();
+
+            return;
         }
 
-        return null;
-    });
+        Alert confirmation = new Alert(
+            Alert.AlertType.CONFIRMATION
+        );
 
-    // Update original data list
-    dialog.showAndWait().ifPresent(updatedData -> {
+        confirmation.setTitle("Delete Laboratory");
+        confirmation.setHeaderText("Confirm Deletion");
 
-        int index = laboratoryData.indexOf(selected);
+        confirmation.setContentText(
+            "Are you sure you want to delete "
+            + selected[1] + "?"
+        );
 
-        if (index != -1) {
-            laboratoryData.set(index, updatedData);
-        }
+        confirmation.showAndWait().ifPresent(response -> {
 
-        new Alert(
-            Alert.AlertType.INFORMATION,
-            "Laboratory updated successfully!"
-        ).showAndWait();
-    });
+            if (response == ButtonType.OK) {
 
+                laboratoryData.remove(selected);
 
+                new Alert(
+                    Alert.AlertType.INFORMATION,
+                    "Laboratory deleted successfully!"
+                ).showAndWait();
+            }
+        });
     }
 }
