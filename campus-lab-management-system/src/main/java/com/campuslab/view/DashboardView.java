@@ -78,10 +78,13 @@ public class DashboardView extends BorderPane {
         // Sidebar navigation
         overview.setOnAction(e -> showOverview());
 
-        laboratories.setOnAction(e ->
-            showPage("Laboratories",
-                "Manage campus laboratories here.")
-        );
+      laboratories.setOnAction(e -> {
+    heading.setText("Laboratories");
+    content.getChildren().clear();
+    content.getChildren().add(new LaboratoryView());
+});
+
+        
 
         equipment.setOnAction(e ->
             showPage("Equipment",
