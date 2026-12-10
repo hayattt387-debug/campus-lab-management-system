@@ -8,7 +8,13 @@ import javafx.scene.layout.*;
 
 public class DashboardView extends BorderPane {
 
-    public DashboardView() {
+    private Label heading;
+    private VBox content;
+    private Runnable onLogout;
+
+    public DashboardView(Runnable logoutAction) {
+
+        this.onLogout = logoutAction;
 
         // Sidebar
         VBox sidebar = new VBox(20);
@@ -45,7 +51,7 @@ public class DashboardView extends BorderPane {
         header.setPadding(new Insets(20));
         header.setStyle("-fx-background-color: white;");
 
-        Label heading = new Label("Dashboard Overview");
+        heading = new Label("Dashboard Overview");
         heading.setStyle(
             "-fx-font-size: 22px;" +
             "-fx-font-weight: bold;"
@@ -60,10 +66,52 @@ public class DashboardView extends BorderPane {
             heading, headerSpacer, admin
         );
 
-        // Main content
-        VBox content = new VBox(20);
+        // Main content area
+        content = new VBox(20);
         content.setPadding(new Insets(30));
         content.setStyle("-fx-background-color: #F1F5F9;");
+
+        setLeft(sidebar);
+        setTop(header);
+        setCenter(content);
+
+        // Sidebar navigation
+        overview.setOnAction(e -> showOverview());
+
+        laboratories.setOnAction(e ->
+            showPage("Laboratories",
+                "Manage campus laboratories here.")
+        );
+
+        equipment.setOnAction(e ->
+            showPage("Equipment",
+                "Manage laboratory equipment here.")
+        );
+
+        bookings.setOnAction(e ->
+            showPage("Bookings",
+                "View and manage laboratory bookings here.")
+        );
+
+        users.setOnAction(e ->
+            showPage("Users",
+                "Manage system users here.")
+        );
+
+        logout.setOnAction(e -> {
+            if (onLogout != null) {
+                onLogout.run();
+            }
+        });
+
+        // Show overview when dashboard opens
+        showOverview();
+    }
+
+    private void showOverview() {
+
+        heading.setText("Dashboard Overview");
+        content.getChildren().clear();
 
         Label welcome = new Label("Welcome to Campus Lab!");
         welcome.setStyle(
@@ -81,26 +129,60 @@ public class DashboardView extends BorderPane {
         );
 
         content.getChildren().addAll(welcome, cards);
+    }
 
-        setLeft(sidebar);
-        setTop(header);
-        setCenter(content);
+    private void showPage(String title, String description) {
+
+        heading.setText(title);
+        content.getChildren().clear();
+
+        Label pageTitle = new Label(title);
+        pageTitle.setStyle(
+            "-fx-font-size: 24px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        Label message = new Label(description);
+        message.setStyle("-fx-font-size: 15px;");
+
+        Label emptyMessage = new Label(
+            "No records available yet."
+        );
+        emptyMessage.setStyle(
+            "-fx-text-fill: #64748B;" +
+            "-fx-font-size: 14px;"
+        );
+
+        VBox panel = new VBox(15);
+        panel.setPadding(new Insets(25));
+        panel.setStyle(
+            "-fx-background-color: white;" +
+            "-fx-background-radius: 10;"
+        );
+
+        panel.getChildren().addAll(message, emptyMessage);
+
+        content.getChildren().addAll(pageTitle, panel);
     }
 
     private Button createButton(String text) {
+
         Button button = new Button(text);
         button.setMaxWidth(Double.MAX_VALUE);
         button.setAlignment(Pos.CENTER_LEFT);
+
         button.setStyle(
             "-fx-background-color: transparent;" +
             "-fx-text-fill: white;" +
             "-fx-font-size: 14px;" +
             "-fx-padding: 12;"
         );
+
         return button;
     }
 
     private VBox createCard(String title, String value) {
+
         VBox card = new VBox(15);
         card.setPadding(new Insets(20));
         card.setPrefWidth(160);
@@ -119,6 +201,7 @@ public class DashboardView extends BorderPane {
         );
 
         card.getChildren().addAll(name, number);
+
         return card;
     }
 }

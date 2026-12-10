@@ -16,15 +16,17 @@ public class MainApp extends Application {
         LoginView loginView = new LoginView();
 
         Scene scene = new Scene(loginView, 900, 600);
-
-        // Switch to dashboard after successful login
         loginView.setOnLoginSuccess(() -> {
 
-            DashboardView dashboard = new DashboardView();
+    DashboardView dashboard = new DashboardView(() -> {
+        scene.setRoot(loginView);
+    });
 
-            scene.setRoot(dashboard);
-        });
+    scene.setRoot(dashboard);
+});
 
+        // Switch to dashboard after successful login
+       
         stage.setTitle("Campus Lab Management System");
         stage.setMinWidth(700);
         stage.setMinHeight(500);
