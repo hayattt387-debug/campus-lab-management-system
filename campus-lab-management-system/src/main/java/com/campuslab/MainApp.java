@@ -1,6 +1,8 @@
+
 package com.campuslab;
 
 import com.campuslab.view.LoginView;
+import com.campuslab.view.DashboardView;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -15,6 +17,14 @@ public class MainApp extends Application {
 
         Scene scene = new Scene(loginView, 900, 600);
 
+        // Switch to dashboard after successful login
+        loginView.setOnLoginSuccess(() -> {
+
+            DashboardView dashboard = new DashboardView();
+
+            scene.setRoot(dashboard);
+        });
+
         stage.setTitle("Campus Lab Management System");
         stage.setMinWidth(700);
         stage.setMinHeight(500);
@@ -26,4 +36,3 @@ public class MainApp extends Application {
         launch(args);
     }
 }
-

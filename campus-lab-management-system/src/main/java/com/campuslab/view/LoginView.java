@@ -7,7 +7,10 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
 public class LoginView extends VBox {
-
+private Runnable onLoginSuccess;
+public void setOnLoginSuccess(Runnable action) {
+    this.onLoginSuccess = action;
+}
     public LoginView() {
 
         // Main container
@@ -90,13 +93,9 @@ public class LoginView extends VBox {
 
             } else {
 
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("Login");
-                alert.setHeaderText("Login interface is working!");
-                alert.setContentText(
-                    "Database authentication will be implemented later."
-                );
-                alert.showAndWait();
+                if (onLoginSuccess != null) {
+              onLoginSuccess.run();
+             }
             }
         });
 
