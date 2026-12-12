@@ -125,13 +125,11 @@ public class LaboratoryView extends BorderPane {
             )
         );
 
-        table.getColumns().addAll(
-            idColumn,
-            nameColumn,
-            locationColumn,
-            capacityColumn,
-            statusColumn
-        );
+        table.getColumns().add(idColumn);
+        table.getColumns().add(nameColumn);
+        table.getColumns().add(locationColumn);
+        table.getColumns().add(capacityColumn);
+        table.getColumns().add(statusColumn);
 
         // Search functionality
         FilteredList<String[]> filteredData =
